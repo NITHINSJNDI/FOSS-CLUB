@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #050708;
+  --bg-surface: #0c1115;
+  --bg-elevated: #121920;
+  --accent-primary: #22b34f;
+  --accent-highlight: #4ade80;
+  --accent-muted: #15803d;
+  --text-primary: #f4f6f5;
+  --text-secondary: #8e98a4;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    scroll-padding-top: 6rem;
+  }
+
+  h1, h2 {
+    font-family: 'Syne', 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  h3, h4 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+/* Subtle developer grid pattern for dark placeholder frames */
+.bg-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgba(34, 179, 79, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 179, 79, 0.065) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* Subtle atmospheric film grain overlay */
+.noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+
+/* Left-to-center kinetic intro animation */
+@keyframes introSlideToCenter {
+  0% {
+    opacity: 0;
+    transform: translateX(-42vw);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes introBarExpand {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cursorBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.intro-slide {
+  animation: introSlideToCenter 620ms var(--ease-out) forwards;
+}
+
+.intro-bar {
+  transform-origin: left center;
+  animation: introBarExpand 480ms var(--ease-out) 300ms both;
+}
+
+.intro-cursor {
+  animation: cursorBlink 900ms steps(1, end) infinite;
+}
+
+/* Dual-row continuous marquee */
+@keyframes marqueeLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.marquee-left {
+  animation: marqueeLeft 34s linear infinite;
+}
+
+.marquee-right {
+  animation: marqueeRight 38s linear infinite;
+}
+
+.marquee-row:hover .marquee-left,
+.marquee-row:hover .marquee-right {
+  animation-play-state: paused;
+}
+
+/* Crisp button press feedback (emil-design-eng) */
+.btn-press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Subtle 4s horizontal light-sheen sweep for SparkWordmark */
+@keyframes sheenSweep {
+  0%, 62% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -80% 0;
+  }
+}
+
+.spark-sheen {
+  background-image: linear-gradient(
+    110deg,
+    #e5ece8 0%,
+    #e5ece8 38%,
+    #ffffff 48%,
+    #4ade80 52%,
+    #e5ece8 62%,
+    #e5ece8 100%
+  );
+  background-size: 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: sheenSweep 4.2s var(--ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .intro-slide,
+  .intro-bar,
+  .intro-cursor,
+  .marquee-left,
+  .marquee-right,
+  .spark-sheen {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .spark-sheen {
+    background-image: none;
+    color: #e5ece8;
+  }
+
+  .btn-press:active {
+    transform: none !important;
+  }
+}
