@@ -15,7 +15,6 @@ export interface OssTool {
   role: string;
   summary: string;
   clubUsage: string;
-  highlight: string;
   workshopCadence: string;
 }
 
@@ -92,7 +91,7 @@ export const ABOUT_PILLARS: AboutPillar[] = [
     title: 'Linux & Tooling Clinics',
     description:
       'Hands-on campus sessions covering Linux installation, everyday workflows, and open-source developer tools in the CIT lab block.',
-    highlight: 'Beginner-friendly campus workshops',
+    highlight: 'Hands-on Linux & tooling labs',
   },
   {
     number: '02',
@@ -118,8 +117,7 @@ export const OSS_TOOLS: OssTool[] = [
     summary:
       'The open-source operating system powering modern servers, cloud infrastructure, and developer workstations worldwide.',
     clubUsage:
-      'Monthly campus install fests and beginner-friendly Linux clinics in the CIT lab block.',
-    highlight: 'Beginner-friendly campus workshops',
+      'Monthly campus install fests and practical Linux clinics in the CIT lab block.',
     workshopCadence: 'Monthly Lab Session',
   },
   {
@@ -130,7 +128,6 @@ export const OSS_TOOLS: OssTool[] = [
       'Collaborative history tracking that lets student teams work on shared projects safely without losing progress.',
     clubUsage:
       'Guided first-contribution workshops and Hacktoberfest sessions so every new member ships with confidence.',
-    highlight: 'Real-world open-source collaboration',
     workshopCadence: 'Bi-weekly Clinic',
   },
   {
@@ -141,7 +138,6 @@ export const OSS_TOOLS: OssTool[] = [
       'Portable, reproducible project environments so every teammate runs the exact same setup in seconds.',
     clubUsage:
       'Weekend build templates and shared hackathon starter stacks during FOSS Hack.',
-    highlight: 'Weekend build sprints & hackathons',
     workshopCadence: 'Sprint Prep',
   },
 ];

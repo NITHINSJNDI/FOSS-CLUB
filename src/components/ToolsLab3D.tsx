@@ -3,9 +3,8 @@ import { Edges, Environment, Html, Lightformer, OrbitControls } from '@react-thr
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { PerspectiveCamera, type Group } from 'three';
+import { PerspectiveCamera, Vector3, type Group } from 'three';
 import { OSS_TOOLS, type OssTool } from '../data/clubData';
 import { WebGLErrorBoundary } from './WebGLErrorBoundary';
 
@@ -308,32 +307,64 @@ function EmblemNode({
 function LabScene({
   selectedId,
   hoveredId,
-  onSelect,
+  selectionSourceRef,
+  onClickSelect,
+  onOrbitSelect,
   onHover,
 }: {
   selectedId: string;
   hoveredId: string | null;
-  onSelect: (id: string) => void;
+  selectionSourceRef: React.MutableRefObject<'click' | 'orbit'>;
+  onClickSelect: (id: string) => void;
+  onOrbitSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }) {
   const orbitGroupRef = useRef<Group>(null);
+  const isOrbitingRef = useRef(false);
+  const scratchVecRef = useRef(new Vector3());
   const { camera } = useThree();
 
-  // GSAP click-to-zoom: rotate selected tool to front-center and gently zoom camera FOV
+  // Detect which 3D emblem is currently in front when user drags/rotates the 3D scene
+  useFrame(() => {
+    if (!isOrbitingRef.current || !orbitGroupRef.current) return;
+
+    let closestId: string | null = null;
+    let minDistSq = Infinity;
+
+    orbitGroupRef.current.children.forEach((child, idx) => {
+      const tool = OSS_TOOLS[idx];
+      if (!tool) return;
+      child.getWorldPosition(scratchVecRef.current);
+      const distSq = scratchVecRef.current.distanceToSquared(camera.position);
+      if (distSq < minDistSq) {
+        minDistSq = distSq;
+        closestId = tool.id;
+      }
+    });
+
+    if (closestId && closestId !== selectedId) {
+      onOrbitSelect(closestId);
+    }
+  });
+
+  // GSAP click-to-zoom: rotate selected tool to front-center only when triggered by click/tab
   useGSAP(
     () => {
       if (!orbitGroupRef.current) return;
-      const idx = Math.max(
-        0,
-        OSS_TOOLS.findIndex((t) => t.id === selectedId),
-      );
-      const targetRotY = -(idx / OSS_TOOLS.length) * Math.PI * 2;
 
-      gsap.to(orbitGroupRef.current.rotation, {
-        y: targetRotY,
-        duration: 0.75,
-        ease: 'power3.out',
-      });
+      if (selectionSourceRef.current === 'click') {
+        const idx = Math.max(
+          0,
+          OSS_TOOLS.findIndex((t) => t.id === selectedId),
+        );
+        const targetRotY = -(idx / OSS_TOOLS.length) * Math.PI * 2;
+
+        gsap.to(orbitGroupRef.current.rotation, {
+          y: targetRotY,
+          duration: 0.75,
+          ease: 'power3.out',
+        });
+      }
 
       if (camera instanceof PerspectiveCamera) {
         gsap.to(camera, {
@@ -380,7 +411,7 @@ function LabScene({
             total={OSS_TOOLS.length}
             isSelected={selectedId === tool.id}
             isHovered={hoveredId === tool.id}
-            onSelect={onSelect}
+            onSelect={onClickSelect}
             onHover={onHover}
           />
         ))}
@@ -394,6 +425,12 @@ function LabScene({
         dampingFactor={0.07}
         minPolarAngle={Math.PI / 3.2}
         maxPolarAngle={Math.PI / 1.85}
+        onStart={() => {
+          isOrbitingRef.current = true;
+        }}
+        onEnd={() => {
+          isOrbitingRef.current = false;
+        }}
       />
     </>
   );
@@ -401,9 +438,20 @@ function LabScene({
 
 export function ToolsLab3D() {
   const sectionRef = useRef<HTMLElement>(null);
+  const selectionSourceRef = useRef<'click' | 'orbit'>('click');
   const [selectedId, setSelectedId] = useState<string>(OSS_TOOLS[0].id);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [inView, setInView] = useState(false);
+
+  const handleClickSelect = (id: string) => {
+    selectionSourceRef.current = 'click';
+    setSelectedId(id);
+  };
+
+  const handleOrbitSelect = (id: string) => {
+    selectionSourceRef.current = 'orbit';
+    setSelectedId(id);
+  };
   const [reducedMotion] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -511,7 +559,9 @@ export function ToolsLab3D() {
                 <LabScene
                   selectedId={selectedId}
                   hoveredId={hoveredId}
-                  onSelect={setSelectedId}
+                  selectionSourceRef={selectionSourceRef}
+                  onClickSelect={handleClickSelect}
+                  onOrbitSelect={handleOrbitSelect}
                   onHover={setHoveredId}
                 />
               </Canvas>
@@ -528,7 +578,7 @@ export function ToolsLab3D() {
                     <button
                       key={tool.id}
                       type="button"
-                      onClick={() => setSelectedId(tool.id)}
+                      onClick={() => handleClickSelect(tool.id)}
                       className={`relative cursor-pointer pb-1.5 text-xs font-medium uppercase tracking-wider transition-colors duration-150 ${
                         isActive
                           ? 'font-semibold text-[#4ADE80]'
@@ -570,11 +620,6 @@ export function ToolsLab3D() {
                   </p>
                 </div>
               </div>
-            </div>
-
-            <div className="mt-7 flex items-center gap-2 text-xs font-medium text-[#4ADE80]">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#22B34F]" aria-hidden="true" />
-              <span>{activeTool.highlight}</span>
             </div>
           </div>
         </div>
